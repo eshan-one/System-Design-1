@@ -1,0 +1,16 @@
+{
+  "name": "load-balancer-demo",
+  "version": "1.0.0",
+  "description": "Round-robin load balancer with health checks and failover, demonstrating horizontal scaling and the stateless web tier from System Design Interview Vol. 1, Chapter 1 (Scale from Zero to Millions of Users).",
+  "main": "load-balancer.js",
+  "scripts": {
+    "backend1": "node backend.js 4001",
+    "backend2": "node backend.js 4002",
+    "backend3": "node backend.js 4003",
+    "lb": "node load-balancer.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}
