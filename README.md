@@ -9,3 +9,4 @@ built to internalize the concept, not just read about it.
 | Ch. | Topic | Demo |
 |---|---|---|
 | 1 | Scale From Zero To Millions Of Users | [ch01-load-balancer-demo](./ch01-load-balancer-demo) |
+| 2 | Back of the Envelope Estimation | [ch02-boe-calculator](./ch02-boe-calculator) |
