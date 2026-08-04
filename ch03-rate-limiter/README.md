@@ -1,7 +1,7 @@
 # Rate limiter demo (Token bucket)
 
 A minimal Express middleware implementing the Token Bucket algorithm from
-*System Design Interview Vol. 1*, Ch. 5 — Design a Rate Limiter. Built to
+_System Design Interview Vol. 1_, Ch. 5 — Design a Rate Limiter. Built to
 make "burst tolerance, then throttle" a thing you watch happen, not just
 read about.
 
@@ -11,6 +11,24 @@ flowchart LR
     M -->|token available| A[API route]
     M -->|no token| R["429 too many requests"]
 ```
+
+## Rate limiting algorithms
+
+Token bucket is the one implemented here, but it's one of five the book
+covers. Worth knowing the trade-offs before picking one for a real system:
+
+| Algorithm                      | How it decides                                                         | Pros                                              | Cons                                                                          | Used by                  |
+| ------------------------------ | ---------------------------------------------------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------ |
+| **Token bucket** _(this repo)_ | Tokens refill at a fixed rate; each request consumes one               | Simple, memory-efficient, allows bursts           | Two params (capacity, refill rate) can be tricky to tune                      | Amazon, Stripe           |
+| **Leaking bucket**             | Requests queue (FIFO), processed at a strictly fixed rate              | Smooths output to a steady rate, memory-efficient | Bursts fill the queue with old requests, delaying recent ones                 | Shopify                  |
+| **Fixed window counter**       | Counts requests per fixed time slice, resets each window               | Simple, memory-efficient                          | Traffic spikes at window boundaries can let through ~2x the limit             | Common baseline          |
+| **Sliding window log**         | Keeps a timestamp log per client, counts entries in the rolling window | Extremely accurate — never exceeds the limit      | Memory-heavy — stores every timestamp, even rejected ones                     | High-precision use cases |
+| **Sliding window counter**     | Weighted blend of current + previous window counts                     | Smooths boundary spikes, memory-efficient         | An approximation, not perfectly precise (~0.003% error at Cloudflare's scale) | Cloudflare               |
+
+**Why token bucket for this project:** it's the industry-recognized
+default, its burst-then-throttle behavior is the easiest to observe and
+explain, and its correctness is exact rather than an approximation —
+the right trade-off for a learning-focused demo.
 
 ## What it demonstrates
 
@@ -28,8 +46,8 @@ flowchart LR
 ## What it deliberately leaves out
 
 This is the **single-process** version — one Node process, one in-memory
-`Map` of buckets. The book's own next section (*Rate limiter in a
-distributed environment*) raises two problems this version doesn't solve:
+`Map` of buckets. The book's own next section (_Rate limiter in a
+distributed environment_) raises two problems this version doesn't solve:
 
 - **Race conditions** — concurrent requests reading/writing the same
   bucket without atomicity. The book's fix: a Lua script executed via
@@ -80,6 +98,6 @@ that route has no limiter attached at all, as a control for comparison.
 
 ## Reference
 
-Based on [*System Design Interview Vol. 1*, Ch. 5 — Design A Rate
+Based on [_System Design Interview Vol. 1_, Ch. 5 — Design A Rate
 Limiter](https://bytebytego.com/courses/system-design-interview/design-a-rate-limiter)
 by Alex Xu.
